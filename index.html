@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WebCamp — ศูนย์ฝึก Text Editor &amp; Web Editor (ม.ต้น)</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
   <script src="curriculum.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -32,6 +33,8 @@
       <div class="top-meta">
         <span id="team-badge" class="badge badge-te">ทีม Text Editor (Notepad)</span>
         <span id="save-status" class="save-status" role="status">บันทึกในเครื่องแล้ว</span>
+        <span id="sync-status" class="sync-pill offline" role="status">ออฟไลน์ (ในเครื่อง)</span>
+        <button id="sync-now-btn" class="btn btn-ghost btn-sm sync-btn" type="button" title="ซิงก์ข้อมูลกับ Google Sheets">ซิงก์ตอนนี้</button>
       </div>
     </div>
   </header>
@@ -474,15 +477,38 @@
         <div class="teacher-head">
           <div>
             <h2>ภาพรวมความคืบหน้าทั้ง 4 คน</h2>
-            <p class="muted">ข้อมูลบันทึกอยู่ในเบราว์เซอร์เครื่องนี้ · แนะนำกดสำรองไฟล์ <code>.json</code> ไว้ทุกสัปดาห์</p>
+            <p class="muted">ข้อมูลบันทึกอยู่ในเครื่องเสมอ · เชื่อม Google Sheets ด้านล่างเพื่อซิงก์ข้ามเครื่องและดูผลรวมออนไลน์</p>
           </div>
           <div class="backup-actions">
             <button id="export-json-btn" class="btn btn-primary btn-sm" type="button">สำรองข้อมูล (.json)</button>
             <label class="btn btn-ghost btn-sm file-label">นำเข้าข้อมูล (.json)<input id="import-json-input" type="file" accept=".json,application/json" hidden></label>
             <button id="export-report-btn" class="btn btn-ghost btn-sm" type="button">ดาวน์โหลดรายงาน (.txt)</button>
+            <button id="lock-teacher-btn" class="btn btn-ghost btn-sm" type="button">ล็อกห้องครู</button>
           </div>
         </div>
         <div id="teacher-dashboard" class="dashboard-grid"></div>
+      </div>
+
+      <div class="teacher-two-col">
+        <div class="card">
+          <h3>ตั้งค่ารหัส PIN 4 หลัก (กันเพื่อนกดสลับคน)</h3>
+          <p class="muted">ค่าเริ่มต้น: คนที่ 1–4 = <code>1111</code>, <code>2222</code>, <code>3333</code>, <code>4444</code> | รหัสครู = <code>0000</code></p>
+          <div id="pin-settings-form" class="pin-grid-form"></div>
+          <div class="timer-actions" style="margin-top:12px;">
+            <button id="save-pins-btn" class="btn btn-primary btn-sm" type="button">บันทึกรหัส PIN</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>เชื่อม Google Sheets (ซิงก์ข้ามเครื่องฟรี 100%)</h3>
+          <p class="muted">วาง URL จาก Google Apps Script (ดูวิธีทำ 3 นาทีในไฟล์ <code>cloud-sync/GOOGLE-SHEETS-SYNC-GUIDE.md</code>)</p>
+          <div class="sync-url-row">
+            <input id="sync-url-input" class="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" aria-label="Google Apps Script Web App URL">
+            <button id="save-sync-url-btn" class="btn btn-primary btn-sm" type="button">บันทึก URL</button>
+            <button id="test-sync-btn" class="btn btn-ghost btn-sm" type="button">ทดสอบการเชื่อมต่อ</button>
+          </div>
+          <p id="sync-test-msg" class="muted" style="margin-top:8px;"></p>
+        </div>
       </div>
 
       <div class="teacher-two-col">
@@ -517,6 +543,19 @@
       </div>
     </section>
   </main>
+
+  <dialog id="pin-dialog" class="pin-dialog">
+    <form id="pin-form" method="dialog">
+      <h3 id="pin-dialog-title">ใส่รหัส PIN 4 หลัก</h3>
+      <p id="pin-dialog-desc" class="muted">กรอกรหัสผ่าน 4 หลักเพื่อเข้าใช้งาน</p>
+      <input id="pin-input" class="pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••" aria-label="รหัส PIN 4 หลัก">
+      <p id="pin-error" class="pin-error" hidden>รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง</p>
+      <div class="pin-dialog-actions">
+        <button id="pin-cancel-btn" class="btn btn-ghost btn-sm" type="button">ยกเลิก</button>
+        <button id="pin-submit-btn" class="btn btn-primary btn-sm" type="submit">ยืนยัน</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
   <div id="toast" class="toast" role="status" hidden></div>

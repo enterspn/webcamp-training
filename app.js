@@ -3,7 +3,9 @@
 (() => {
   const DATA = window.TRAINING_DATA;
   const STORAGE_KEY = 'webcamp-training-v1';
+  const UNLOCK_KEY = 'webcamp-unlocked-v1';
   const PROFILE_IDS = ['te1', 'te2', 'we1', 'we2'];
+  const DEFAULT_PINS = { te1: '1111', te2: '2222', we1: '3333', we2: '4444', teacher: '0000' };
   const DEFAULT_NAMES = {
     te1: 'ทีม Text Editor · คนที่ 1',
     te2: 'ทีม Text Editor · คนที่ 2',
@@ -24,14 +26,15 @@
       lessons: {},
       drills: {},
       checklist: {},
-      scores: []
+      scores: [],
+      updatedAt: ''
     };
   }
 
   function createEmptyDB() {
     const profiles = {};
     PROFILE_IDS.forEach(id => { profiles[id] = emptyProfile(id); });
-    return { version: 1, activeProfile: 'te1', profiles };
+    return { version: 1, activeProfile: 'te1', pins: clone(DEFAULT_PINS), syncUrl: '', profiles };
   }
 
   let db = loadDB();
@@ -46,6 +49,19 @@
   let curMockId = 'mock1';
   let toastTimer = null;
   let lastUnlockedBadges = new Set();
+  let unlockedSet = loadUnlocked();
+  let pushTimer = null;
+
+  function loadUnlocked() {
+    try {
+      const arr = JSON.parse(sessionStorage.getItem(UNLOCK_KEY) || '[]');
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch { return new Set(); }
+  }
+
+  function saveUnlocked() {
+    try { sessionStorage.setItem(UNLOCK_KEY, JSON.stringify(Array.from(unlockedSet))); } catch { /* ignore */ }
+  }
 
   function loadDB() {
     try {
@@ -53,6 +69,11 @@
       if (!raw) return createEmptyDB();
       const parsed = JSON.parse(raw);
       if (!validDB(parsed)) return createEmptyDB();
+      parsed.pins = Object.assign(clone(DEFAULT_PINS), parsed.pins || {});
+      if (typeof parsed.syncUrl !== 'string') parsed.syncUrl = '';
+      PROFILE_IDS.forEach(id => {
+        if (typeof parsed.profiles[id].updatedAt !== 'string') parsed.profiles[id].updatedAt = '';
+      });
       return parsed;
     } catch {
       return createEmptyDB();
@@ -64,8 +85,152 @@
     return PROFILE_IDS.every(id => d.profiles[id] && typeof d.profiles[id] === 'object');
   }
 
-  function saveDB() {
+  function getSyncUrl() {
+    const local = (db.syncUrl || '').trim();
+    if (local) return local;
+    const cfg = (window.WEBCAMP_CONFIG && window.WEBCAMP_CONFIG.syncUrl) ? String(window.WEBCAMP_CONFIG.syncUrl).trim() : '';
+    return cfg;
+  }
+
+  function setSyncPill(mode, text) {
+    const el = $('#sync-status');
+    if (!el) return;
+    el.className = `sync-pill ${mode}`;
+    el.textContent = text;
+  }
+
+  function buildProfileSummary(p) {
+    const lDone = DATA.lessons.filter(l => p.lessons?.[l.id]?.done).length;
+    const dDone = DATA.drills.filter(d => p.drills?.[d.id]?.done).length;
+    const stars = calcTotalStars(p);
+    const badges = getUnlockedBadges(p).size;
+    const lastScore = (p.scores && p.scores.length) ? `${p.scores[p.scores.length - 1].total}/100` : '-';
+    return { stars, badges: `${badges}/6`, lessons: `${lDone}/${DATA.lessons.length}`, drills: `${dDone}/${DATA.drills.length}`, lastScore };
+  }
+
+  async function pushToCloud(targetProfileId, includePins = false) {
+    const url = getSyncUrl();
+    if (!url) { setSyncPill('offline', 'ออฟไลน์ (ในเครื่อง)'); return false; }
+    setSyncPill('syncing', 'กำลังซิงก์...');
+    try {
+      const p = db.profiles[targetProfileId];
+      const payload = {
+        action: 'push',
+        profileId: targetProfileId,
+        profileData: p,
+        summary: buildProfileSummary(p)
+      };
+      if (includePins) payload.pins = db.pins;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'push failed');
+      setSyncPill('online', 'ซิงก์ออนไลน์แล้ว');
+      return true;
+    } catch {
+      setSyncPill('offline', 'รอซิงก์ (ไม่มีเน็ต)');
+      return false;
+    }
+  }
+
+  async function pullFromCloud(silent = true) {
+    const url = getSyncUrl();
+    if (!url) { setSyncPill('offline', 'ออฟไลน์ (ในเครื่อง)'); return false; }
+    setSyncPill('syncing', 'กำลังดึงข้อมูล...');
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}action=pull&t=${Date.now()}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'pull failed');
+      let changed = false;
+      if (json.pins && typeof json.pins === 'object') {
+        db.pins = Object.assign(clone(DEFAULT_PINS), json.pins);
+      }
+      if (json.profiles && typeof json.profiles === 'object') {
+        PROFILE_IDS.forEach(id => {
+          const remote = json.profiles[id];
+          if (!remote) return;
+          const rTime = Date.parse(remote.updatedAt || '') || 0;
+          const lTime = Date.parse(db.profiles[id].updatedAt || '') || 0;
+          if (rTime > lTime) {
+            db.profiles[id] = Object.assign(emptyProfile(id), remote);
+            changed = true;
+          }
+        });
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      setSyncPill('online', 'ซิงก์ออนไลน์แล้ว');
+      if (changed) {
+        curLessonId = profile().lastLesson || 1;
+        renderProfileControls();
+        renderLessonList();
+        renderDrillList();
+        const activeTab = $('.nav-tab.active')?.dataset.view;
+        if (activeTab === 'lessons') openLesson(curLessonId);
+        if (activeTab === 'drills') openDrill(curDrillId);
+        if (activeTab === 'mocks') renderMock();
+        if (activeTab === 'teacher') renderTeacher();
+      }
+      if (!silent) showToast('ซิงก์ข้อมูลล่าสุดกับ Google Sheets แล้ว!');
+      return true;
+    } catch {
+      setSyncPill('offline', 'รอซิงก์ (ไม่มีเน็ต)');
+      if (!silent) showToast('ซิงก์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตหรือ URL Google Sheets');
+      return false;
+    }
+  }
+
+  function scheduleCloudPush(targetId = curProfileId) {
+    if (!getSyncUrl()) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { pushToCloud(targetId, false); }, 1800);
+  }
+
+  function askPin(targetKey, title, desc) {
+    return new Promise(resolve => {
+      const dlg = $('#pin-dialog');
+      const input = $('#pin-input');
+      const err = $('#pin-error');
+      const expected = String(db.pins[targetKey] || DEFAULT_PINS[targetKey] || '0000');
+      $('#pin-dialog-title').textContent = title;
+      $('#pin-dialog-desc').textContent = desc;
+      input.value = '';
+      err.hidden = true;
+
+      const cleanup = () => {
+        $('#pin-form').onsubmit = null;
+        $('#pin-cancel-btn').onclick = null;
+        dlg.oncancel = null;
+      };
+
+      $('#pin-form').onsubmit = e => {
+        e.preventDefault();
+        if (input.value.trim() === expected) {
+          unlockedSet.add(targetKey);
+          saveUnlocked();
+          cleanup();
+          dlg.close();
+          resolve(true);
+        } else {
+          err.hidden = false;
+          input.select();
+        }
+      };
+      $('#pin-cancel-btn').onclick = () => { cleanup(); dlg.close(); resolve(false); };
+      dlg.oncancel = () => { cleanup(); resolve(false); };
+      dlg.showModal();
+      setTimeout(() => input.focus(), 40);
+    });
+  }
+
+  function saveDB(touchProfile = true) {
     db.activeProfile = curProfileId;
+    if (touchProfile && db.profiles[curProfileId]) {
+      db.profiles[curProfileId].updatedAt = new Date().toISOString();
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       $('#save-status').textContent = 'บันทึกในเครื่องแล้ว';
@@ -74,6 +239,7 @@
       $('#save-status').textContent = 'บันทึกไม่สำเร็จ (สำรอง .json)';
       $('#save-status').classList.add('err');
     }
+    if (touchProfile) scheduleCloudPush(curProfileId);
   }
 
   function showToast(msg) {
@@ -1063,9 +1229,78 @@
       : '<span class="muted">ยังไม่มีประวัติคะแนนของผู้เรียนคนนี้</span>';
 
     $('#teacher-oral-list').innerHTML = DATA.oralQuestions.map(q => `<li>${esc(q)}</li>`).join('');
+
+    const pinForm = $('#pin-settings-form');
+    if (pinForm) {
+      const items = [
+        ...PROFILE_IDS.map(id => ({ key: id, label: db.profiles[id].name })),
+        { key: 'teacher', label: 'รหัสเข้าห้องครู' }
+      ];
+      pinForm.innerHTML = items.map(it => `
+        <label class="pin-field-row">
+          <span>${esc(it.label)}</span>
+          <input type="text" class="pin-set-in" data-key="${it.key}" maxlength="4" pattern="[0-9]{4}" value="${esc(db.pins[it.key] || DEFAULT_PINS[it.key])}">
+        </label>
+      `).join('');
+    }
+    const urlInput = $('#sync-url-input');
+    if (urlInput) urlInput.value = getSyncUrl();
   }
 
   function initTeacher() {
+    $('#lock-teacher-btn')?.addEventListener('click', () => {
+      unlockedSet.delete('teacher');
+      saveUnlocked();
+      switchView('basics');
+      showToast('ล็อกห้องครูแล้ว — ปลอดภัยพร้อมให้เด็กซ้อมต่อ!');
+    });
+
+    $('#save-pins-btn')?.addEventListener('click', async () => {
+      const newPins = Object.assign({}, db.pins);
+      let bad = false;
+      $$('.pin-set-in').forEach(inp => {
+        const val = inp.value.trim();
+        if (!/^\d{4}$/.test(val)) bad = true;
+        else newPins[inp.dataset.key] = val;
+      });
+      if (bad) { showToast('รหัส PIN ต้องเป็นตัวเลข 4 หลักเท่านั้น'); return; }
+      db.pins = newPins;
+      saveDB(false);
+      if (getSyncUrl()) await pushToCloud(curProfileId, true);
+      showToast('บันทึกรหัส PIN ใหม่เรียบร้อย!');
+    });
+
+    $('#save-sync-url-btn')?.addEventListener('click', () => {
+      const val = ($('#sync-url-input')?.value || '').trim();
+      if (val && !/^https:\/\/script\.google\.com\//.test(val)) {
+        showToast('กรุณาใส่ลิงก์ที่ขึ้นต้นด้วย https://script.google.com/');
+        return;
+      }
+      db.syncUrl = val;
+      saveDB(false);
+      setSyncPill(val ? 'syncing' : 'offline', val ? 'พร้อมซิงก์ (กดทดสอบ)' : 'ออฟไลน์ (ในเครื่อง)');
+      showToast(val ? 'บันทึกลิงก์ Google Sheets แล้ว!' : 'เปลี่ยนกลับเป็นโหมดออฟไลน์ในเครื่องแล้ว');
+    });
+
+    $('#test-sync-btn')?.addEventListener('click', async () => {
+      const url = getSyncUrl();
+      const msg = $('#sync-test-msg');
+      if (!url) { if (msg) msg.textContent = 'กรุณาวาง URL และกดบันทึกก่อนทดสอบ'; return; }
+      if (msg) msg.textContent = 'กำลังทดสอบการเชื่อมต่อ...';
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=ping&t=${Date.now()}`);
+        const json = await res.json();
+        if (json.ok) {
+          setSyncPill('online', 'ซิงก์ออนไลน์แล้ว');
+          if (msg) msg.textContent = '✓ เชื่อมต่อ Google Sheets สำเร็จ! พร้อมซิงก์ข้ามเครื่อง';
+        } else throw new Error('not ok');
+      } catch {
+        setSyncPill('offline', 'รอซิงก์ (ไม่มีเน็ต)');
+        if (msg) msg.textContent = '✗ เชื่อมต่อไม่ได้ เช็กว่า Deploy เป็น "ทุกคน (Anyone)" แล้วหรือยัง';
+      }
+    });
+
     $('#rot-10-btn').addEventListener('click', () => { clearInterval(rotInterval); rotInterval = null; rotSeconds = 10 * 60; updateRotUI(); });
     $('#rot-20-btn').addEventListener('click', () => { clearInterval(rotInterval); rotInterval = null; rotSeconds = 20 * 60; updateRotUI(); });
     $('#rot-switch-btn').addEventListener('click', () => { rotTeam = rotTeam === 'TE' ? 'WE' : 'TE'; updateRotUI(); showToast('สลับทีมดูแลแล้ว!'); });
@@ -1105,8 +1340,9 @@
         const parsed = JSON.parse(await file.text());
         if (!validDB(parsed)) throw new Error('invalid');
         db = parsed;
+        db.pins = Object.assign(clone(DEFAULT_PINS), db.pins || {});
         curProfileId = PROFILE_IDS.includes(db.activeProfile) ? db.activeProfile : 'te1';
-        saveDB();
+        saveDB(false);
         renderProfileControls();
         renderTeacher();
         showToast('นำเข้าความคืบหน้าสำเร็จ!');
@@ -1144,10 +1380,29 @@
   }
 
   /* ---------------- BOOT ---------------- */
-  $('#profile-select').addEventListener('change', e => {
-    curProfileId = e.target.value;
+  $('#sync-now-btn')?.addEventListener('click', async () => {
+    if (!getSyncUrl()) {
+      showToast('ยังไม่ได้เชื่อม Google Sheets (ตั้งค่าได้ในแท็บ 5. ห้องครู)');
+      return;
+    }
+    await pushToCloud(curProfileId, false);
+    await pullFromCloud(false);
+  });
+
+  $('#profile-select').addEventListener('change', async e => {
+    const targetId = e.target.value;
+    if (targetId === curProfileId) return;
+    if (!unlockedSet.has(targetId) && !unlockedSet.has('teacher')) {
+      const ok = await askPin(
+        targetId,
+        `ใส่รหัส PIN ของ ${db.profiles[targetId].name}`,
+        'กรอกรหัส 4 หลักเพื่อสลับไปยังโปรไฟล์นี้ (ถามครูถ้าจำรหัสไม่ได้)'
+      );
+      if (!ok) { e.target.value = curProfileId; return; }
+    }
+    curProfileId = targetId;
     curLessonId = profile().lastLesson || 1;
-    saveDB();
+    saveDB(false);
     renderProfileControls();
     const activeView = $('.nav-tab.active').dataset.view;
     switchView(activeView);
@@ -1164,7 +1419,18 @@
   });
 
   $$('.nav-tab').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.dataset.view));
+    btn.addEventListener('click', async () => {
+      const view = btn.dataset.view;
+      if (view === 'teacher' && !unlockedSet.has('teacher')) {
+        const ok = await askPin(
+          'teacher',
+          'ใส่รหัสผ่านห้องครู',
+          'สำหรับครูผู้คุมซ้อมเท่านั้น (รหัสเริ่มต้น 0000 เปลี่ยนได้ข้างใน)'
+        );
+        if (!ok) return;
+      }
+      switchView(view);
+    });
   });
 
   initBasics();
@@ -1175,4 +1441,6 @@
   renderProfileControls();
   renderLessonList();
   renderDrillList();
+  if (getSyncUrl()) pullFromCloud(true);
+  else setSyncPill('offline', 'ออฟไลน์ (ในเครื่อง)');
 })();
