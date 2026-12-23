@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebCamp — ศูนย์ฝึก Text Editor &amp; Web Editor (ม.ต้น)</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="curriculum.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">&lt;/&gt;</div>
+      <div>
+        <h1>WebCamp <span class="brand-sub">ศูนย์ฝึกสร้างเว็บ ม.ต้น</span></h1>
+        <p>เรียนจากศูนย์ • ฝึกจริงในเครื่อง • เก็บผลความคืบหน้าอัตโนมัติ (ออฟไลน์ 100%)</p>
+      </div>
+    </div>
+
+    <div class="profile-bar">
+      <div class="profile-select-wrap">
+        <label for="profile-select">ผู้เรียน:</label>
+        <select id="profile-select" aria-label="เลือกผู้เรียน">
+          <option value="te1">ทีม Text Editor · คนที่ 1</option>
+          <option value="te2">ทีม Text Editor · คนที่ 2</option>
+          <option value="we1">ทีม Web Editor · คนที่ 1</option>
+          <option value="we2">ทีม Web Editor · คนที่ 2</option>
+        </select>
+        <button id="rename-profile-btn" class="btn btn-ghost btn-sm" type="button" title="ตั้งชื่อเล่นนักเรียน">ตั้งชื่อ</button>
+      </div>
+      <div class="top-meta">
+        <span id="team-badge" class="badge badge-te">ทีม Text Editor (Notepad)</span>
+        <span id="save-status" class="save-status" role="status">บันทึกในเครื่องแล้ว</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="เมนูหลัก">
+    <button class="nav-tab active" data-view="basics" type="button">1. เข้าใจเว็บใน 10 นาที</button>
+    <button class="nav-tab" data-view="lessons" type="button">2. บทเรียน 12 ด่าน <span id="nav-lesson-count" class="tab-pill">0/12</span></button>
+    <button class="nav-tab" data-view="drills" type="button">3. ลานซ่อมเว็บพัง <span id="nav-drill-count" class="tab-pill">0/4</span></button>
+    <button class="nav-tab" data-view="mocks" type="button">4. สนามม็อก 180 นาที</button>
+    <button class="nav-tab" data-view="teacher" type="button">5. ห้องครู</button>
+  </nav>
+
+  <div class="gamify-bar" aria-label="ความคืบหน้าดาวและเหรียญตรา">
+    <div class="gamify-left">
+      <span id="level-badge" class="level-pill">Lv.1 มือใหม่หัดคลิก</span>
+      <span id="star-count" class="star-pill">★ 0 / 40 ดาว</span>
+      <progress id="star-progress" class="star-progress" max="40" value="0"></progress>
+    </div>
+    <div id="badges-bar" class="badges-bar" aria-label="เหรียญตรา 6 เหรียญ"></div>
+  </div>
+
+  <main class="app-main">
+    <!-- VIEW 1: INTERACTIVE VISUAL BASICS -->
+    <section id="view-basics" class="view active" aria-label="เข้าใจเว็บใน 10 นาที">
+      <div class="hero-card">
+        <div>
+          <h2>เริ่มจากศูนย์ก็เข้าใจได้! กดลองเล่นดูได้เลย</h2>
+          <p>หน้านี้เปลี่ยนคำศัพท์ยากๆ ให้เป็นของรอบตัว เช่น <strong>โครงบ้าน / เสื้อผ้า / กล่องพัสดุ / ถาดวางแก้ว / บอร์ดหน้าห้อง</strong> ลองกดปุ่มทดลองแต่ละกล่องดูว่าเกิดอะไรขึ้น</p>
+        </div>
+        <button id="go-lessons-btn" class="btn btn-primary" type="button">พร้อมแล้ว ไปลุยด่านที่ 1 →</button>
+      </div>
+
+      <div class="playground-grid">
+        <!-- Interactive 1: HTML vs CSS -->
+        <article class="card">
+          <div class="card-head">
+            <span class="step-num">1</span>
+            <div>
+              <h3>HTML = โครงบ้าน / CSS = เสื้อผ้า</h3>
+              <p class="muted">ลองกดเปิด-ปิดเสื้อผ้า (CSS) ดูว่าเนื้อหายังอยู่ไหม?</p>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <button id="toggle-css-btn" class="btn btn-primary btn-sm" type="button">ตอนนี้: เปิด CSS (ใส่เสื้อผ้าแล้ว)</button>
+          </div>
+          <div id="demo-html-css" class="demo-box styled">
+            <div class="demo-mini-header">
+              <strong>ชุมนุมคอมพิวเตอร์</strong>
+              <span class="demo-mini-nav">หน้าแรก • กิจกรรม • ติดต่อ</span>
+            </div>
+            <div class="demo-mini-body">
+              <h4>ยินดีต้อนรับสู่เว็บแรกของหนู</h4>
+              <p>สังเกตว่าเมื่อปิด CSS ข้อความและลิงก์ทุกอย่างยังอยู่ครบ แค่ดูโล่งๆ ไม่มีสี!</p>
+              <span class="demo-mini-btn">สมัครเข้าร่วม</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Interactive 2: Padding vs Margin -->
+        <article class="card">
+          <div class="card-head">
+            <span class="step-num">2</span>
+            <div>
+              <h3>กล่องพัสดุ: padding vs margin</h3>
+              <p class="muted">เลื่อนแถบดูความต่างระหว่าง “ข้างใน” กับ “ข้างนอก”</p>
+            </div>
+          </div>
+          <div class="slider-row">
+            <label for="pad-slider">padding (โฟมข้างใน): <strong id="pad-val">16px</strong></label>
+            <input id="pad-slider" type="range" min="0" max="40" value="16">
+          </div>
+          <div class="slider-row">
+            <label for="mar-slider">margin (ช่องว่างข้างนอก): <strong id="mar-val">14px</strong></label>
+            <input id="mar-slider" type="range" min="0" max="40" value="14">
+          </div>
+          <div class="box-model-stage">
+            <div class="bm-neighbor">กล่องเพื่อนบ้าน</div>
+            <div id="bm-margin-wrap" class="bm-margin" style="padding:14px;">
+              <div id="bm-box" class="bm-box" style="padding:16px;">
+                <div class="bm-content">ข้อความข้างในกล่อง</div>
+              </div>
+            </div>
+            <div class="bm-neighbor">กล่องเพื่อนบ้าน</div>
+          </div>
+        </article>
+
+        <!-- Interactive 3: Flexbox -->
+        <article class="card">
+          <div class="card-head">
+            <span class="step-num">3</span>
+            <div>
+              <h3>ถาดวางแก้ว: Flexbox</h3>
+              <p class="muted">ใส่ <code>display: flex</code> ที่ “ถาด (กล่องแม่)” เพื่อเรียงของเป็นแถว</p>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <button id="toggle-flex-btn" class="btn btn-primary btn-sm" type="button">เปิด display: flex (เรียงเป็นแถว)</button>
+            <button id="toggle-wrap-btn" class="btn btn-ghost btn-sm" type="button">สลับ flex-wrap: wrap</button>
+          </div>
+          <div id="demo-flex-stage" class="flex-stage">
+            <div class="flex-item">การ์ด 1</div>
+            <div class="flex-item">การ์ด 2</div>
+            <div class="flex-item">การ์ด 3</div>
+          </div>
+          <p id="flex-caption" class="hint-line">สถานะปัจจุบัน: <code>display: block</code> (การ์ดวางซ้อนแนวตั้ง)</p>
+        </article>
+
+        <!-- Interactive 4: Responsive -->
+        <article class="card">
+          <div class="card-head">
+            <span class="step-num">4</span>
+            <div>
+              <h3>น้ำในแก้ว: Responsive 3 ขนาดจอ</h3>
+              <p class="muted">กดสลับดูว่าการ์ด 3 ใบควรปรับตัวยังไงให้ไม่ล้นจอ</p>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <button class="btn btn-sm resp-btn" data-w="mobile" type="button">มือถือ 360px</button>
+            <button class="btn btn-sm resp-btn" data-w="tablet" type="button">แท็บเล็ต 768px</button>
+            <button class="btn btn-sm resp-btn btn-primary" data-w="desktop" type="button">คอม 1280px</button>
+          </div>
+          <div class="resp-outer">
+            <div id="demo-resp-frame" class="resp-frame desktop">
+              <div class="resp-card">การ์ด 1</div>
+              <div class="resp-card">การ์ด 2</div>
+              <div class="resp-card">การ์ด 3</div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div id="basics-concepts" class="concept-list"></div>
+
+      <h3 class="section-heading">แอนิเมชันกดเล่นทีละจังหวะ: 3 เรื่องที่มือใหม่งงบ่อยที่สุด!</h3>
+      <div class="anim-grid">
+        <!-- Animation 1: Notepad Save As -->
+        <article class="card">
+          <div class="card-head">
+            <span class="step-num anim-num">A</span>
+            <div>
+              <h3>เซฟ Notepad ไม่ให้ติด .txt</h3>
+              <p class="muted">ลองกดเปรียบเทียบ 2 แบบดูว่าจะเปิดเป็นเว็บไหม</p>
+            </div>
+          </div>
+          <div class="notepad-mock">
+            <div class="np-title">Save As — Notepad</div>
+            <div class="np-row">File name: <strong>index.html</strong></div>
+            <div class="np-row">Save as type: <span id="np-type" class="np-field">Text Documents (*.txt)</span></div>
+            <div class="np-row">Encoding: <span id="np-enc" class="np-field">ANSI</span></div>
+          </div>
+          <div class="demo-controls" style="margin-top:10px;">
+            <button id="np-wrong-btn" class="btn btn-sm btn-ghost" type="button">เซฟแบบลืมเปลี่ยน</button>
+            <button id="np-right-btn" class="btn btn-sm btn-primary" type="button">เปลี่ยน All Files + UTF-8</button>
+          </div>
+          <div id="np-result" class="anim-result">กดปุ่มด้านบนเพื่อลองเปิดไฟล์ดูผลลัพธ์!</div>
+        </article>
+
+        <!-- Animation 2: Relative Path vs C:\ -->
+        <article class="card">
+          <div class="card-head">
+            <span class="step-num anim-num">B</span>
+            <div>
+              <h3>ย้ายโฟลเดอร์ไปเครื่องกรรมการ</h3>
+              <p class="muted">images/pic.svg กับ C:\Users\... ต่างกันยังไง?</p>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <button id="path-move-btn" class="btn btn-sm btn-primary" type="button">จำลองย้ายไปเครื่องกรรมการ →</button>
+          </div>
+          <div id="path-stage" class="transfer-stage">
+            <div class="transfer-node">
+              <div class="t-title">แบบถูก: <code>images/pic.svg</code></div>
+              <div id="path-ok-state" class="t-state ok">ในเครื่องเรา: 🖼️ รูปขึ้นปกติ</div>
+            </div>
+            <div class="transfer-node">
+              <div class="t-title">แบบผิด: <code>C:\Desktop\pic.svg</code></div>
+              <div id="path-bad-state" class="t-state ok">ในเครื่องเรา: 🖼️ รูปขึ้นปกติ</div>
+            </div>
+          </div>
+          <div id="path-explain" class="anim-result">ตอนนี้ยังอยู่ในเครื่องเราเอง ทั้งคู่เลยดูเหมือนใช้ได้ ลองกดย้ายเครื่องดูสิ!</div>
+        </article>
+
+        <!-- Animation 3: FTP Board -->
+        <article class="card">
+          <div class="card-head">
+            <span class="step-num anim-num">C</span>
+            <div>
+              <h3>บอร์ดหน้าห้อง (FTP &amp; Server)</h3>
+              <p class="muted">กดทีละขั้นดูว่าทำไมแก้ในเครื่องแล้ว URL ยังเก่า</p>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <button class="btn btn-sm btn-ghost ftp-step-btn" data-step="1" type="button">1) แก้ในเครื่อง</button>
+            <button class="btn btn-sm btn-ghost ftp-step-btn" data-step="2" type="button">2) ส่งขึ้น FTP</button>
+            <button class="btn btn-sm btn-ghost ftp-step-btn" data-step="3" type="button">3) กรรมการดู URL</button>
+          </div>
+          <div class="ftp-board">
+            <div class="ftp-box">
+              <div class="t-title">สมุดในโต๊ะเรา (file://)</div>
+              <div id="ftp-local" class="t-state ok">เวอร์ชัน 1 (เดิม)</div>
+            </div>
+            <div id="ftp-arrow" class="ftp-arrow">⟶</div>
+            <div class="ftp-box">
+              <div class="t-title">บอร์ดหน้าห้อง (Server URL)</div>
+              <div id="ftp-server" class="t-state ok">เวอร์ชัน 1 (เดิม)</div>
+            </div>
+          </div>
+          <div id="ftp-explain" class="anim-result">ลองกดขั้นที่ 1, 2, 3 ตามลำดับเพื่อดูการเปลี่ยนแปลง!</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 2: 12 LESSONS -->
+    <section id="view-lessons" class="view" aria-label="บทเรียน 12 ด่าน" hidden>
+      <div class="split-shell">
+        <aside class="sidebar">
+          <div class="sidebar-head">
+            <strong>เส้นทาง 12 ด่าน (4 สัปดาห์)</strong>
+            <span id="lesson-progress-text" class="muted">0 / 12 ด่าน</span>
+          </div>
+          <progress id="lesson-progress-bar" max="12" value="0"></progress>
+          <div id="lesson-list" class="item-list"></div>
+        </aside>
+
+        <div class="workspace-col">
+          <div class="lesson-header-card">
+            <div>
+              <div id="lesson-meta" class="meta-tag">สัปดาห์ที่ 1 • ด่านที่ 1</div>
+              <h2 id="lesson-title">กำลังโหลดบทเรียน...</h2>
+              <p id="lesson-subtitle" class="muted"></p>
+            </div>
+            <div class="status-stack">
+              <span id="lesson-stars" class="lesson-stars" aria-label="ดาวประจำด่าน">☆☆☆</span>
+              <div id="lesson-status-pill" class="status-pill">ยังไม่ผ่าน</div>
+            </div>
+          </div>
+
+          <div class="editor-grid">
+            <div class="card instruction-card">
+              <div class="sub-tabs">
+                <button id="ltab-learn" class="sub-tab active" type="button">เข้าใจง่ายๆ</button>
+                <button id="ltab-mission" class="sub-tab" type="button">ภารกิจด่านนี้</button>
+              </div>
+              <div id="lesson-warmup-box" class="warmup-box"></div>
+              <div id="lesson-learn-body" class="lesson-body"></div>
+              <div id="lesson-mission-body" class="lesson-body" hidden></div>
+
+              <details class="collapse-box">
+                <summary>ขอคำใบ้หน่อย</summary>
+                <p id="lesson-hint"></p>
+              </details>
+              <details class="collapse-box">
+                <summary>ดูตัวอย่างเฉลย (ลองทำเองก่อนนะ)</summary>
+                <pre id="lesson-solution"></pre>
+              </details>
+              <div id="lesson-real-task" class="real-task-box"></div>
+            </div>
+
+            <div class="card code-card">
+              <div class="code-top">
+                <div id="lesson-file-tabs" class="file-tabs"></div>
+                <div class="code-actions">
+                  <button id="lesson-reset-btn" class="btn btn-ghost btn-sm" type="button">เริ่มด่านนี้ใหม่</button>
+                  <button id="lesson-run-btn" class="btn btn-primary btn-sm" type="button">ดูผลลัพธ์ (Ctrl+Enter)</button>
+                </div>
+              </div>
+              <div class="editor-wrap">
+                <pre id="lesson-line-nums" class="line-nums" aria-hidden="true">1</pre>
+                <textarea id="lesson-editor" class="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="ช่องเขียนโค้ดบทเรียน"></textarea>
+              </div>
+              <div class="preview-toolbar">
+                <strong>หน้าเว็บตัวอย่าง</strong>
+                <div class="preview-controls">
+                  <button id="lesson-target-toggle" class="btn btn-ghost btn-sm" type="button">เทียบเป้าหมาย</button>
+                  <select id="lesson-preview-page" aria-label="เลือกหน้าที่จะดู"></select>
+                  <select id="lesson-preview-size" aria-label="เลือกขนาดหน้าจอ">
+                    <option value="fit">พอดีพื้นที่</option>
+                    <option value="360">มือถือ 360px</option>
+                    <option value="768">แท็บเล็ต 768px</option>
+                    <option value="1280">คอม 1280px</option>
+                  </select>
+                </div>
+              </div>
+              <div id="lesson-target-banner" class="target-banner" hidden>กำลังดู <strong>หน้าเว็บเป้าหมาย (เฉลย)</strong> — กดปุ่ม "เทียบเป้าหมาย" อีกครั้งเพื่อกลับไปดูงานของหนู</div>
+              <div class="preview-stage">
+                <iframe id="lesson-preview" title="พรีวิวบทเรียน" sandbox="allow-same-origin allow-forms"></iframe>
+              </div>
+            </div>
+          </div>
+
+          <div class="card assess-card">
+            <div class="assess-head">
+              <div>
+                <h3>ตรวจภารกิจและเก็บดาวความคืบหน้า</h3>
+                <p class="muted">ผ่านครบ 3 อย่าง: 1) กดตรวจโค้ดผ่านทุกข้อ 2) ตอบคำถามทบทวนถูก 3) ลองทำจริงในโปรแกรมแข่งแล้วติ๊กยืนยัน</p>
+              </div>
+              <button id="lesson-check-btn" class="btn btn-primary" type="button">ตรวจโค้ดตอนนี้ ✓</button>
+            </div>
+            <div id="lesson-check-results" class="check-results"></div>
+            <div id="lesson-quiz-box" class="quiz-box"></div>
+            <label class="manual-row">
+              <input id="lesson-manual-check" type="checkbox">
+              <span id="lesson-manual-label"></span>
+            </label>
+            <div class="assess-footer">
+              <span id="lesson-complete-msg" class="muted"></span>
+              <button id="lesson-next-btn" class="btn btn-primary" type="button" disabled>ไปด่านถัดไป →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 4 DEBUG DRILLS -->
+    <section id="view-drills" class="view" aria-label="ลานซ่อมเว็บพัง" hidden>
+      <div class="split-shell">
+        <aside class="sidebar">
+          <div class="sidebar-head">
+            <strong>ลานซ่อมเว็บพัง (4 ชุด)</strong>
+            <span id="drill-progress-text" class="muted">0 / 4 ชุด</span>
+          </div>
+          <progress id="drill-progress-bar" max="4" value="0"></progress>
+          <div id="drill-list" class="item-list"></div>
+        </aside>
+
+        <div class="workspace-col">
+          <div class="lesson-header-card">
+            <div>
+              <div id="drill-meta" class="meta-tag">โจทย์แก้บั๊ก</div>
+              <h2 id="drill-title">เลือกชุดซ่อมด้านซ้าย</h2>
+              <p id="drill-subtitle" class="muted"></p>
+            </div>
+            <div id="drill-status-pill" class="status-pill">ยังไม่ซ่อม</div>
+          </div>
+
+          <div class="editor-grid">
+            <div class="card instruction-card">
+              <h3>อาการเสียที่เจอ</h3>
+              <ul id="drill-symptoms" class="simple-list"></ul>
+              <details class="collapse-box">
+                <summary>ขอคำใบ้ในการหาบั๊ก</summary>
+                <p id="drill-hint"></p>
+              </details>
+              <details class="collapse-box">
+                <summary>ดูคำอธิบายวิธีแก้ (ครู/หลังลองเอง)</summary>
+                <p id="drill-explain"></p>
+              </details>
+              <div class="assess-inline">
+                <button id="drill-check-btn" class="btn btn-primary" type="button">ตรวจการซ่อม ✓</button>
+                <button id="drill-reset-btn" class="btn btn-ghost btn-sm" type="button">รีเซ็ตเว็บพัง</button>
+              </div>
+              <div id="drill-check-results" class="check-results"></div>
+            </div>
+
+            <div class="card code-card">
+              <div class="code-top">
+                <div id="drill-file-tabs" class="file-tabs"></div>
+                <div class="code-actions">
+                  <button id="drill-run-btn" class="btn btn-primary btn-sm" type="button">ดูผลหลังแก้</button>
+                </div>
+              </div>
+              <div class="editor-wrap">
+                <pre id="drill-line-nums" class="line-nums" aria-hidden="true">1</pre>
+                <textarea id="drill-editor" class="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="ช่องแก้โค้ดโจทย์บั๊ก"></textarea>
+              </div>
+              <div class="preview-toolbar">
+                <strong>หน้าเว็บหลังแก้</strong>
+                <div class="preview-controls">
+                  <select id="drill-preview-page" aria-label="เลือกหน้าที่จะดู"></select>
+                  <select id="drill-preview-size" aria-label="เลือกขนาดหน้าจอ">
+                    <option value="fit">พอดีพื้นที่</option>
+                    <option value="360">มือถือ 360px</option>
+                    <option value="768">แท็บเล็ต 768px</option>
+                    <option value="1280">คอม 1280px</option>
+                  </select>
+                </div>
+              </div>
+              <div class="preview-stage">
+                <iframe id="drill-preview" title="พรีวิวลานซ่อมเว็บพัง" sandbox="allow-same-origin allow-forms"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: MOCK ARENA 180 MIN -->
+    <section id="view-mocks" class="view" aria-label="สนามม็อก 180 นาที" hidden>
+      <div class="card timer-banner">
+        <div>
+          <span class="meta-tag">นาฬิกาสนามแข่ง 180 นาที</span>
+          <div id="mock-clock" class="big-clock">03:00:00</div>
+          <p id="mock-phase-label" class="phase-label">เฟสที่ 1 (นาที 0–20): อ่านโจทย์ + คัดรูป + วาดผังบนกระดาษ</p>
+        </div>
+        <div class="timer-actions">
+          <button id="mock-start-btn" class="btn btn-primary" type="button">เริ่มจับเวลา</button>
+          <button id="mock-pause-btn" class="btn btn-ghost" type="button">พัก</button>
+          <button id="mock-reset-btn" class="btn btn-ghost" type="button">รีเซ็ต 3 ชม.</button>
+        </div>
+      </div>
+      <div class="phase-strip">
+        <div class="phase-chip" data-phase="0">0–20 วางแผน</div>
+        <div class="phase-chip" data-phase="1">20–70 โครง+เมนู</div>
+        <div class="phase-chip" data-phase="2">70–125 เนื้อหา+สี</div>
+        <div class="phase-chip" data-phase="3">125–155 มือถือ+ฟอร์ม</div>
+        <div class="phase-chip" data-phase="4">155–180 ส่ง FTP+ตรวจ</div>
+      </div>
+
+      <div class="mock-selector">
+        <button class="btn btn-primary mock-pick-btn" data-mock="mock1" type="button">ชุดที่ 1: เปิดบ้านวิชาการ (3 หน้า)</button>
+        <button class="btn btn-ghost mock-pick-btn" data-mock="mock2" type="button">ชุดที่ 2: ท่องเที่ยวชุมชน (4 หน้า · สนามจริง)</button>
+      </div>
+
+      <div class="mock-grid">
+        <div class="card">
+          <h2 id="mock-title"></h2>
+          <p id="mock-desc" class="muted"></p>
+          <h3>สิ่งที่ต้องทำให้ครบ</h3>
+          <ul id="mock-requirements" class="simple-list"></ul>
+          <h3>ไฟล์ภาพออฟไลน์ในโฟลเดอร์ mock-packs</h3>
+          <div id="mock-assets" class="asset-list"></div>
+          <div class="raw-head">
+            <h3>ข้อมูลดิบ (คัดลอกไปจัดหน้าเอง)</h3>
+            <button id="copy-mock-content-btn" class="btn btn-sm btn-primary" type="button">คัดลอกข้อความทั้งหมด</button>
+          </div>
+          <pre id="mock-raw-content" class="raw-content"></pre>
+        </div>
+
+        <div class="card">
+          <h3>Pre-Flight Checklist (15 นาทีสุดท้ายก่อนส่ง)</h3>
+          <p class="muted">บันทึกแยกตามผู้เรียนแต่ละคน ไล่ติ๊กจริงทีละข้อก่อนหมดเวลา!</p>
+          <div id="mock-checklist" class="checklist-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: TEACHER ROOM -->
+    <section id="view-teacher" class="view" aria-label="ห้องครู" hidden>
+      <div class="card">
+        <div class="teacher-head">
+          <div>
+            <h2>ภาพรวมความคืบหน้าทั้ง 4 คน</h2>
+            <p class="muted">ข้อมูลบันทึกอยู่ในเบราว์เซอร์เครื่องนี้ · แนะนำกดสำรองไฟล์ <code>.json</code> ไว้ทุกสัปดาห์</p>
+          </div>
+          <div class="backup-actions">
+            <button id="export-json-btn" class="btn btn-primary btn-sm" type="button">สำรองข้อมูล (.json)</button>
+            <label class="btn btn-ghost btn-sm file-label">นำเข้าข้อมูล (.json)<input id="import-json-input" type="file" accept=".json,application/json" hidden></label>
+            <button id="export-report-btn" class="btn btn-ghost btn-sm" type="button">ดาวน์โหลดรายงาน (.txt)</button>
+          </div>
+        </div>
+        <div id="teacher-dashboard" class="dashboard-grid"></div>
+      </div>
+
+      <div class="teacher-two-col">
+        <div class="card">
+          <h3>นาฬิกาสลับคุม 2 ทีม (สำหรับครู 1 คน)</h3>
+          <p class="muted">กดเริ่มแล้วสลับเดินไปประกบอีกทีมเมื่อหมดรอบ (เตือนสลับคีย์บอร์ดในทีมด้วย)</p>
+          <div id="rot-clock" class="med-clock">20:00</div>
+          <p id="rot-label" class="phase-label">รอบปัจจุบัน: ประกบทีม Text Editor</p>
+          <div class="timer-actions">
+            <button id="rot-10-btn" class="btn btn-ghost btn-sm" type="button">ตั้ง 10 นาที (คาบเที่ยง)</button>
+            <button id="rot-20-btn" class="btn btn-ghost btn-sm" type="button">ตั้ง 20 นาที (คาบเย็น)</button>
+            <button id="rot-start-btn" class="btn btn-primary btn-sm" type="button">เริ่ม/พัก</button>
+            <button id="rot-switch-btn" class="btn btn-ghost btn-sm" type="button">สลับทีมทันที</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>ให้คะแนนผู้เรียนที่เลือกอยู่ (เต็ม 100)</h3>
+          <p id="rubric-student-label" class="muted"></p>
+          <div id="rubric-form" class="rubric-form"></div>
+          <div class="rubric-total-row">
+            <strong>รวมคะแนน: <span id="rubric-total">0</span> / 100</strong>
+            <button id="save-score-btn" class="btn btn-primary btn-sm" type="button">บันทึกคะแนนรอบนี้</button>
+          </div>
+          <div id="score-history" class="score-history"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>15 คำถามปากเปล่าเช็กว่าเด็กเข้าใจจริง (ไม่ใช่ท่องตาม)</h3>
+        <ol id="teacher-oral-list" class="oral-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
