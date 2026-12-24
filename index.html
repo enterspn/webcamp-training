@@ -10,6 +10,43 @@
   <script src="app.js" defer></script>
 </head>
 <body>
+  <section id="track-portal" class="track-portal" aria-label="เลือกสายการแข่งขัน">
+    <div class="portal-inner">
+      <div class="portal-head">
+        <div class="brand-badge portal-logo" aria-hidden="true">&lt;/&gt;</div>
+        <h1>WebCamp <span class="portal-sub">เลือกสายการแข่งขันของหนู</span></h1>
+        <p>แยกหน้าตา โหมดฝึก และเกณฑ์คะแนนชัดเจนระหว่าง 2 รายการ — ลิงก์เดียว เก็บความคืบหน้าครบทุกเครื่อง</p>
+      </div>
+      <div class="portal-grid">
+        <article class="portal-card te">
+          <div class="portal-tag">🟦 สายสีน้ำเงิน • โค้ดมือล้วน</div>
+          <h2>Text Editor</h2>
+          <p class="portal-tool">โปรแกรมแข่ง: <strong>Notepad ล้วน + Chrome + FileZilla</strong></p>
+          <ul>
+            <li>พิมพ์โครง HTML5/CSS จากความจำ ไม่พึ่ง autocomplete</li>
+            <li>มีปุ่ม <strong>"โหมดซ้อม Notepad จริง"</strong> ปิดคำใบ้/เลขบรรทัด</li>
+            <li>เกณฑ์ซ้อม 100 คะแนน (8 หัวข้อ: โค้ด/เนื้อหา 25, สร้างสรรค์ 15, สวยงาม 15, Layout 15, FTP 10, ลิงก์ 10, ฟอร์ม 5, สื่อ 5)</li>
+          </ul>
+          <div id="portal-te-btns" class="portal-btn-row"></div>
+        </article>
+        <article class="portal-card we">
+          <div class="portal-tag">🟩 สายสีเขียว • ออกแบบหลายหน้า</div>
+          <h2>Web Editor</h2>
+          <p class="portal-tool">โปรแกรมแข่ง: <strong>Dreamweaver / RocketCake + Chrome + FileZilla</strong></p>
+          <ul>
+            <li>มี <strong>แถบเครื่องมือออกแบบ (Design Bar)</strong> คลิกเพิ่มบล็อกและแต่งสี/Flexbox พร้อมดูโค้ดคู่กัน (Split View)</li>
+            <li>เน้นตั้ง Site Folder, เมนูร่วม, Responsive 3 ขนาด และ Export สะอาด</li>
+            <li>เกณฑ์ซ้อม 100 คะแนน (6 หัวข้อ: โครงสร้าง 25, สร้างสรรค์ 20, เนื้อหา 20, สวยงาม 15, FTP 10, ลิงก์ 10)</li>
+          </ul>
+          <div id="portal-we-btns" class="portal-btn-row"></div>
+        </article>
+      </div>
+      <div class="portal-footer">
+        <button id="portal-teacher-btn" class="btn btn-ghost" type="button">🔒 เข้าห้องครู (รหัสผ่านครู)</button>
+      </div>
+    </div>
+  </section>
+
   <header class="topbar">
     <div class="brand">
       <div class="brand-badge" aria-hidden="true">&lt;/&gt;</div>
@@ -29,6 +66,7 @@
           <option value="we2">ทีม Web Editor · คนที่ 2</option>
         </select>
         <button id="rename-profile-btn" class="btn btn-ghost btn-sm" type="button" title="ตั้งชื่อเล่นนักเรียน">ตั้งชื่อ</button>
+        <button id="switch-track-btn" class="btn btn-ghost btn-sm" type="button" title="กลับหน้าเลือกสาย Text Editor / Web Editor">สลับสาย</button>
       </div>
       <div class="top-meta">
         <span id="team-badge" class="badge badge-te">ทีม Text Editor (Notepad)</span>
@@ -61,8 +99,8 @@
     <section id="view-basics" class="view active" aria-label="เข้าใจเว็บใน 10 นาที">
       <div class="hero-card">
         <div>
-          <h2>เริ่มจากศูนย์ก็เข้าใจได้! กดลองเล่นดูได้เลย</h2>
-          <p>หน้านี้เปลี่ยนคำศัพท์ยากๆ ให้เป็นของรอบตัว เช่น <strong>โครงบ้าน / เสื้อผ้า / กล่องพัสดุ / ถาดวางแก้ว / บอร์ดหน้าห้อง</strong> ลองกดปุ่มทดลองแต่ละกล่องดูว่าเกิดอะไรขึ้น</p>
+          <h2 id="basics-hero-title">เริ่มจากศูนย์ก็เข้าใจได้! กดลองเล่นดูได้เลย</h2>
+          <p id="basics-hero-desc">หน้านี้เปลี่ยนคำศัพท์ยากๆ ให้เป็นของรอบตัว เช่น <strong>โครงบ้าน / เสื้อผ้า / กล่องพัสดุ / ถาดวางแก้ว / บอร์ดหน้าห้อง</strong> ลองกดปุ่มทดลองแต่ละกล่องดูว่าเกิดอะไรขึ้น</p>
         </div>
         <button id="go-lessons-btn" class="btn btn-primary" type="button">พร้อมแล้ว ไปลุยด่านที่ 1 →</button>
       </div>
@@ -170,8 +208,8 @@
 
       <h3 class="section-heading">แอนิเมชันกดเล่นทีละจังหวะ: 3 เรื่องที่มือใหม่งงบ่อยที่สุด!</h3>
       <div class="anim-grid">
-        <!-- Animation 1: Notepad Save As -->
-        <article class="card">
+        <!-- Animation 1A: Notepad Save As (Text Editor) -->
+        <article id="anim-a-te" class="card">
           <div class="card-head">
             <span class="step-num anim-num">A</span>
             <div>
@@ -190,6 +228,27 @@
             <button id="np-right-btn" class="btn btn-sm btn-primary" type="button">เปลี่ยน All Files + UTF-8</button>
           </div>
           <div id="np-result" class="anim-result">กดปุ่มด้านบนเพื่อลองเปิดไฟล์ดูผลลัพธ์!</div>
+        </article>
+
+        <!-- Animation 1B: Site Folder & Clean Export (Web Editor) -->
+        <article id="anim-a-we" class="card" hidden>
+          <div class="card-head">
+            <span class="step-num anim-num">A</span>
+            <div>
+              <h3>ตั้ง Site Folder &amp; Export สะอาด</h3>
+              <p class="muted">Dreamweaver / RocketCake ต้องรวมไฟล์ในโฟลเดอร์เดียว</p>
+            </div>
+          </div>
+          <div class="notepad-mock">
+            <div class="np-title">Project Folder — Web Editor</div>
+            <div class="np-row">Site Folder: <span id="we-site-path" class="np-field">ยังไม่ได้ตั้ง (ลากจาก Desktop)</span></div>
+            <div class="np-row">Image Path: <span id="we-img-path" class="np-field">C:\Users\Me\Desktop\รูปงาน.jpg</span></div>
+          </div>
+          <div class="demo-controls" style="margin-top:10px;">
+            <button id="we-wrong-btn" class="btn btn-sm btn-ghost" type="button">ลากรูปจาก Desktop ตรงๆ</button>
+            <button id="we-right-btn" class="btn btn-sm btn-primary" type="button">ตั้ง Site Folder + images/</button>
+          </div>
+          <div id="we-result" class="anim-result">ลองกดเปรียบเทียบ 2 วิธีดูว่าตอน Export ขึ้น FTP จะพังไหม!</div>
         </article>
 
         <!-- Animation 2: Relative Path vs C:\ -->
@@ -301,7 +360,27 @@
                   <button id="lesson-run-btn" class="btn btn-primary btn-sm" type="button">ดูผลลัพธ์ (Ctrl+Enter)</button>
                 </div>
               </div>
-              <div class="editor-wrap">
+              <!-- Track-specific Toolbars -->
+              <div id="te-notepad-bar" class="track-toolbar te-bar">
+                <span><strong>โหมดสาย Text Editor:</strong> ฝึกพิมพ์มือเหมือน Notepad จริง</span>
+                <button id="notepad-mode-btn" class="btn btn-ghost btn-sm" type="button">เปิดโหมดซ้อม Notepad จริง (ซ่อนคำใบ้)</button>
+              </div>
+              <div id="we-design-bar" class="track-toolbar we-bar" hidden>
+                <div class="design-bar-title"><strong>Design Bar (สาย Web Editor · Split View):</strong> คลิกเพื่อแทรกบล็อก/สไตล์แล้วดูโค้ดเปลี่ยนทันที</div>
+                <div class="design-bar-chips">
+                  <button class="design-chip-btn" data-insert="h1" type="button">+ หัวข้อ h1</button>
+                  <button class="design-chip-btn" data-insert="p" type="button">+ ย่อหน้า p</button>
+                  <button class="design-chip-btn" data-insert="img" type="button">+ รูปภาพ</button>
+                  <button class="design-chip-btn" data-insert="nav" type="button">+ เมนู nav</button>
+                  <button class="design-chip-btn" data-insert="card" type="button">+ การ์ด</button>
+                  <button class="design-chip-btn" data-insert="form" type="button">+ ฟอร์ม</button>
+                  <button class="design-chip-btn css-chip" data-insert="css-theme" type="button">ธีมสีเขียว</button>
+                  <button class="design-chip-btn css-chip" data-insert="css-space" type="button">เพิ่ม Padding/Margin</button>
+                  <button class="design-chip-btn css-chip" data-insert="css-flex" type="button">เปิด Flexbox</button>
+                  <button class="design-chip-btn css-chip" data-insert="css-resp" type="button">กันรูปล้นมือถือ</button>
+                </div>
+              </div>
+              <div id="lesson-editor-wrap" class="editor-wrap">
                 <pre id="lesson-line-nums" class="line-nums" aria-hidden="true">1</pre>
                 <textarea id="lesson-editor" class="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="ช่องเขียนโค้ดบทเรียน"></textarea>
               </div>
@@ -447,6 +526,8 @@
         <button class="btn btn-primary mock-pick-btn" data-mock="mock1" type="button">ชุดที่ 1: เปิดบ้านวิชาการ (3 หน้า)</button>
         <button class="btn btn-ghost mock-pick-btn" data-mock="mock2" type="button">ชุดที่ 2: ท่องเที่ยวชุมชน (4 หน้า · สนามจริง)</button>
       </div>
+
+      <div id="mock-track-rules" class="card mock-rules-card"></div>
 
       <div class="mock-grid">
         <div class="card">

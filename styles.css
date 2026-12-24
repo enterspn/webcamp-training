@@ -2654,3 +2654,369 @@ code, pre, textarea.code-editor {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* =========================================================
+   Track Separation: Blue (Text Editor) vs Emerald (Web Editor)
+   ========================================================= */
+body.track-te {
+  --track-accent: #1d4ed8;
+  --track-accent-hover: #1e40af;
+  --track-soft: #dbeafe;
+  --track-soft-2: #eff6ff;
+  --track-border: #93c5fd;
+  --track-topbar: linear-gradient(135deg, #0b1630 0%, #1e3a8a 100%);
+  --track-hero: linear-gradient(125deg, #eff6ff 0%, #dbeafe 100%);
+}
+
+body.track-we {
+  --track-accent: #15803d;
+  --track-accent-hover: #166534;
+  --track-soft: #dcfce7;
+  --track-soft-2: #ecfdf5;
+  --track-border: #86efac;
+  --track-topbar: linear-gradient(135deg, #052e16 0%, #166534 100%);
+  --track-hero: linear-gradient(125deg, #ecfdf5 0%, #d1fae5 100%);
+}
+
+body.track-te .topbar,
+body.track-we .topbar {
+  background: var(--track-topbar);
+}
+
+body.track-te .nav-tab.active,
+body.track-we .nav-tab.active {
+  background: var(--track-soft);
+  color: var(--track-accent);
+  border-color: var(--track-border);
+}
+
+body.track-te .nav-tab.active .tab-pill,
+body.track-we .nav-tab.active .tab-pill {
+  background: var(--track-accent);
+  color: #fff;
+}
+
+body.track-te .btn-primary,
+body.track-we .btn-primary {
+  background: var(--track-accent);
+  border-color: var(--track-accent);
+  color: #fff;
+}
+
+body.track-te .btn-primary:hover:not(:disabled),
+body.track-we .btn-primary:hover:not(:disabled) {
+  background: var(--track-accent-hover);
+}
+
+body.track-te .hero-card,
+body.track-we .hero-card {
+  background: var(--track-hero);
+  border-color: var(--track-border);
+}
+
+body.track-te .meta-tag,
+body.track-we .meta-tag {
+  background: var(--track-soft);
+  color: var(--track-accent);
+}
+
+body.track-te .item-btn.active,
+body.track-we .item-btn.active {
+  background: var(--track-soft);
+  color: var(--track-accent);
+  border-color: var(--track-border);
+}
+
+body.track-te .step-num,
+body.track-we .step-num {
+  background: var(--track-accent);
+}
+
+/* Track Selection Portal */
+.track-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: linear-gradient(155deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+  color: #f8fafc;
+  overflow-y: auto;
+  padding: 28px 18px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.track-portal[hidden] {
+  display: none !important;
+}
+
+.portal-inner {
+  width: 100%;
+  max-width: 1020px;
+}
+
+.portal-head {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.portal-logo {
+  margin: 0 auto 12px;
+  width: 56px;
+  height: 56px;
+  font-size: 20px;
+}
+
+.portal-head h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  line-height: 1.25;
+}
+
+.portal-sub {
+  font-weight: 500;
+  color: #93c5fd;
+  font-size: 20px;
+  margin-left: 6px;
+}
+
+.portal-head p {
+  margin: 0 auto;
+  max-width: 620px;
+  color: #cbd5e1;
+  font-size: 14.5px;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.portal-card {
+  min-width: 0;
+  border-radius: 20px;
+  padding: 24px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 3px solid transparent;
+}
+
+.portal-card.te {
+  border-color: #3b82f6;
+}
+
+.portal-card.we {
+  border-color: #10b981;
+}
+
+.portal-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.portal-card.te .portal-tag {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.portal-card.we .portal-tag {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.portal-card h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.portal-tool {
+  margin: 0;
+  font-size: 14px;
+  color: #334155;
+}
+
+.portal-card ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  color: #334155;
+  flex: 1;
+}
+
+.portal-card li {
+  margin-bottom: 6px;
+}
+
+.portal-btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.portal-card.te .portal-enter-btn {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.portal-card.te .portal-enter-btn:hover {
+  background: #1e40af;
+}
+
+.portal-card.we .portal-enter-btn {
+  background: #15803d;
+  border-color: #15803d;
+  color: #fff;
+}
+
+.portal-card.we .portal-enter-btn:hover {
+  background: #166534;
+}
+
+.portal-footer {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.portal-footer .btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #f8fafc;
+}
+
+.portal-footer .btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Track-Specific Toolbars & Notepad Mode */
+.track-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.track-toolbar[hidden] {
+  display: none !important;
+}
+
+.te-bar {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+}
+
+.we-bar {
+  flex-direction: column;
+  align-items: flex-start;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.design-bar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.design-chip-btn {
+  border: 1px solid #16a34a;
+  background: #ffffff;
+  color: #166534;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.design-chip-btn:hover {
+  background: #dcfce7;
+}
+
+.design-chip-btn.css-chip {
+  border-color: #0f766e;
+  color: #0f766e;
+  background: #f0fdfa;
+}
+
+.design-chip-btn.css-chip:hover {
+  background: #ccfbf1;
+}
+
+.editor-wrap.notepad-mode {
+  grid-template-columns: 1fr !important;
+  background: #ffffff !important;
+  border: 2px solid #64748b !important;
+}
+
+.editor-wrap.notepad-mode .line-nums {
+  display: none !important;
+}
+
+.editor-wrap.notepad-mode .code-editor {
+  background: #ffffff !important;
+  color: #111827 !important;
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.instruction-card.hints-hidden .collapse-box {
+  display: none !important;
+}
+
+/* Mock Track Rules Card */
+.mock-rules-card {
+  margin-bottom: 16px;
+  border-left: 5px solid var(--track-accent, #1d4ed8);
+}
+
+.mock-rules-card h3 {
+  margin: 0 0 6px;
+  font-size: 16.5px;
+}
+
+.mock-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.rubric-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.rubric-chip {
+  background: var(--track-soft, #dbeafe);
+  color: var(--track-accent, #1d4ed8);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 820px) {
+  .portal-grid,
+  .mock-rules-grid,
+  .portal-btn-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

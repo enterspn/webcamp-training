@@ -387,8 +387,222 @@
       badge.className = 'badge badge-we';
     }
     lastUnlockedBadges = getUnlockedBadges(profile());
+    applyTrackTheme();
     updateTopCounts();
     renderGamifyBar(false);
+    renderPortal();
+  }
+
+  let notepadMode = false;
+  const PORTAL_KEY = 'webcamp-portal-chosen';
+
+  function setNotepadMode(on) {
+    notepadMode = Boolean(on && isTE());
+    $('#lesson-editor-wrap')?.classList.toggle('notepad-mode', notepadMode);
+    $('#view-lessons .instruction-card')?.classList.toggle('hints-hidden', notepadMode);
+    const btn = $('#notepad-mode-btn');
+    if (btn) {
+      btn.textContent = notepadMode ? 'ปิดโหมด Notepad จริง (แสดงคำใบ้)' : 'เปิดโหมดซ้อม Notepad จริง (ซ่อนคำใบ้)';
+      btn.classList.toggle('btn-primary', notepadMode);
+      btn.classList.toggle('btn-ghost', !notepadMode);
+    }
+  }
+
+  function applyTrackTheme() {
+    const te = isTE();
+    document.body.classList.toggle('track-te', te);
+    document.body.classList.toggle('track-we', !te);
+
+    const info = DATA.trackInfo?.[te ? 'te' : 'we'];
+    if (info) {
+      const hTitle = $('#basics-hero-title');
+      const hDesc = $('#basics-hero-desc');
+      if (hTitle) hTitle.textContent = info.heroTitle;
+      if (hDesc) hDesc.textContent = info.heroDesc;
+    }
+
+    const animTe = $('#anim-a-te');
+    const animWe = $('#anim-a-we');
+    if (animTe) animTe.hidden = !te;
+    if (animWe) animWe.hidden = te;
+
+    const teBar = $('#te-notepad-bar');
+    const weBar = $('#we-design-bar');
+    if (teBar) teBar.hidden = !te;
+    if (weBar) weBar.hidden = te;
+    if (!te && notepadMode) setNotepadMode(false);
+
+    renderMockTrackRules();
+  }
+
+  function renderMockTrackRules() {
+    const box = $('#mock-track-rules');
+    if (!box) return;
+    const team = isTE() ? 'te' : 'we';
+    const info = DATA.trackInfo?.[team];
+    const rub = DATA.rubrics?.[team] || [];
+    if (!info) return;
+    box.innerHTML = `
+      <h3>${isTE() ? '🟦' : '🟩'} กติกาและเกณฑ์คะแนนสำหรับ ${esc(info.name)}</h3>
+      <p class="muted">โปรแกรมแข่ง: <strong>${esc(info.tool)}</strong></p>
+      <div class="mock-rules-grid">
+        <div>
+          <strong>สิ่งที่ต้องระวังเป็นพิเศษ</strong>
+          <ul class="simple-list">${info.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <strong>โครงสร้างคะแนน 100 คะแนน (${rub.length} หัวข้อ)</strong>
+          <div class="rubric-chips">${rub.map(r => `<span class="rubric-chip">${esc(r.label)} ${r.max}</span>`).join('')}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPortal() {
+    const fillBtns = (containerId, ids) => {
+      const el = $(containerId);
+      if (!el) return;
+      el.innerHTML = ids.map(id => {
+        const p = db.profiles[id];
+        return `<button class="btn portal-enter-btn" data-enter="${id}" type="button">${esc(p.name)}</button>`;
+      }).join('');
+      el.querySelectorAll('[data-enter]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const targetId = btn.dataset.enter;
+          if (!unlockedSet.has(targetId) && !unlockedSet.has('teacher')) {
+            const ok = await askPin(
+              targetId,
+              `ใส่รหัส PIN ของ ${db.profiles[targetId].name}`,
+              'กรอกรหัส 4 หลักเพื่อเข้าฝึกสายนี้ (ถามครูถ้าจำรหัสไม่ได้)'
+            );
+            if (!ok) return;
+          }
+          curProfileId = targetId;
+          curLessonId = profile().lastLesson || 1;
+          try { sessionStorage.setItem(PORTAL_KEY, '1'); } catch { /* ignore */ }
+          saveDB(false);
+          closePortal();
+          renderProfileControls();
+          switchView('basics');
+          showToast(`ยินดีต้อนรับสู่ ${isTE() ? 'สาย Text Editor' : 'สาย Web Editor'}!`);
+        });
+      });
+    };
+    fillBtns('#portal-te-btns', ['te1', 'te2']);
+    fillBtns('#portal-we-btns', ['we1', 'we2']);
+  }
+
+  function openPortal() {
+    renderPortal();
+    const p = $('#track-portal');
+    if (p) p.hidden = false;
+  }
+
+  function closePortal() {
+    const p = $('#track-portal');
+    if (p) p.hidden = true;
+  }
+
+  function initTrackFeatures() {
+    $('#switch-track-btn')?.addEventListener('click', openPortal);
+    $('#portal-teacher-btn')?.addEventListener('click', async () => {
+      if (!unlockedSet.has('teacher')) {
+        const ok = await askPin(
+          'teacher',
+          'ใส่รหัสผ่านห้องครู',
+          'สำหรับครูผู้คุมซ้อมเท่านั้น (รหัสเริ่มต้น 0000 เปลี่ยนได้ข้างใน)'
+        );
+        if (!ok) return;
+      }
+      try { sessionStorage.setItem(PORTAL_KEY, '1'); } catch { /* ignore */ }
+      closePortal();
+      renderProfileControls();
+      switchView('teacher');
+    });
+
+    // Animation A-WE: Site Folder & Clean Export
+    $('#we-wrong-btn')?.addEventListener('click', () => {
+      $('#we-site-path').textContent = 'ยังไม่ได้ตั้ง (ไฟล์กระจาย)';
+      $('#we-site-path').className = 'np-field bad';
+      $('#we-img-path').textContent = 'C:\\Users\\Me\\Desktop\\รูปงาน.jpg';
+      $('#we-img-path').className = 'np-field bad';
+      $('#we-result').className = 'anim-result bad';
+      $('#we-result').textContent = '✗ Export ขึ้น FTP แล้วรูปแตก! เพราะ Server ไม่มีโฟลเดอร์ Desktop ของเครื่องเรา';
+    });
+    $('#we-right-btn')?.addEventListener('click', () => {
+      $('#we-site-path').textContent = 'my-web/ (ตั้ง Site Folder แล้ว)';
+      $('#we-site-path').className = 'np-field good';
+      $('#we-img-path').textContent = 'images/school-pic.jpg';
+      $('#we-img-path').className = 'np-field good';
+      $('#we-result').className = 'anim-result ok';
+      $('#we-result').textContent = '✓ Export สะอาด 100%! อัปโหลดทั้งโฟลเดอร์ขึ้น FTP แล้วเปิดได้ทุกเครื่อง!';
+    });
+
+    // TE: Real Notepad Practice Mode
+    $('#notepad-mode-btn')?.addEventListener('click', () => {
+      setNotepadMode(!notepadMode);
+      showToast(notepadMode ? 'เปิดโหมดซ้อม Notepad จริงแล้ว (ซ่อนคำใบ้ & เลขบรรทัด)' : 'ปิดโหมดซ้อม Notepad จริงแล้ว');
+    });
+
+    // WE: Design Bar (Split View quick inserts)
+    const htmlSnippets = {
+      h1: '\n  <h1>หัวข้อหลักของหน้าเว็บ</h1>',
+      p: '\n  <p>เขียนเนื้อหาย่อหน้าสั้นๆ อ่านง่ายตรงนี้</p>',
+      img: '\n  <img src="images/banner.svg" alt="คำอธิบายรูปภาพ" style="max-width:100%;height:auto;border-radius:10px;">',
+      nav: '\n  <nav style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;">\n    <a href="index.html">หน้าแรก</a>\n    <a href="about.html">เกี่ยวกับเรา</a>\n  </nav>',
+      card: '\n  <div class="card" style="padding:16px;margin:12px 0;border:1px solid #cbd5e1;border-radius:10px;background:#fff;">\n    <h3>หัวข้อการ์ด</h3>\n    <p>รายละเอียดสั้นๆ ของรายการนี้</p>\n  </div>',
+      form: '\n  <form style="display:flex;flex-direction:column;gap:8px;max-width:360px;margin-top:12px;">\n    <label>ชื่อ-นามสกุล <input type="text" placeholder="กรอกชื่อ"></label>\n    <button type="submit">ส่งข้อมูล</button>\n  </form>'
+    };
+    const cssSnippets = {
+      'css-theme': '\nbody { background: #ecfdf5; color: #064e3b; }\nh1 { color: #15803d; }\n',
+      'css-space': '\n.card { padding: 18px; margin-bottom: 16px; border-radius: 12px; }\n',
+      'css-flex': '\n.cards { display: flex; flex-wrap: wrap; gap: 12px; }\n',
+      'css-resp': '\nimg { max-width: 100%; height: auto; display: block; }\n'
+    };
+
+    $$('#we-design-bar .design-chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.insert;
+        const s = getLessonState(curLessonId);
+        if (htmlSnippets[key]) {
+          const targetFile = curLessonFile.endsWith('.html') ? curLessonFile : (Object.keys(s.files).find(f => f.endsWith('.html')) || 'index.html');
+          let code = s.files[targetFile] || '';
+          const closeIdx = code.lastIndexOf('</body>');
+          code = closeIdx >= 0 ? (code.slice(0, closeIdx) + htmlSnippets[key] + '\n' + code.slice(closeIdx)) : (code + htmlSnippets[key]);
+          s.files[targetFile] = code;
+          curLessonFile = targetFile;
+          renderLessonFileTabs(s);
+          showToast(`แทรกบล็อกลงใน ${targetFile} แล้ว!`);
+        } else if (cssSnippets[key]) {
+          if (s.files['style.css'] !== undefined) {
+            s.files['style.css'] += cssSnippets[key];
+            curLessonFile = 'style.css';
+            renderLessonFileTabs(s);
+            showToast('เพิ่มคำสั่งสไตล์ลงใน style.css แล้ว!');
+          } else {
+            const targetFile = Object.keys(s.files).find(f => f.endsWith('.html')) || 'index.html';
+            let code = s.files[targetFile] || '';
+            const styleClose = code.lastIndexOf('</style>');
+            if (styleClose >= 0) {
+              code = code.slice(0, styleClose) + cssSnippets[key] + code.slice(styleClose);
+            } else {
+              const headClose = code.lastIndexOf('</head>');
+              const block = `<style>${cssSnippets[key]}</style>\n`;
+              code = headClose >= 0 ? (code.slice(0, headClose) + block + code.slice(headClose)) : (block + code);
+            }
+            s.files[targetFile] = code;
+            curLessonFile = targetFile;
+            renderLessonFileTabs(s);
+            showToast(`เพิ่มสไตล์ลงใน ${targetFile} แล้ว!`);
+          }
+        }
+        s.checkResults = null;
+        showLessonTarget = false;
+        refreshLessonPreview();
+        updateLessonCompletion(getLessonObj(curLessonId), s, false);
+        saveDB();
+      });
+    });
   }
 
   function updateTopCounts() {
@@ -1438,9 +1652,14 @@
   initDrills();
   initMocks();
   initTeacher();
+  initTrackFeatures();
   renderProfileControls();
   renderLessonList();
   renderDrillList();
+  try {
+    if (!sessionStorage.getItem(PORTAL_KEY)) openPortal();
+    else closePortal();
+  } catch { openPortal(); }
   if (getSyncUrl()) pullFromCloud(true);
   else setSyncPill('offline', 'ออฟไลน์ (ในเครื่อง)');
 })();

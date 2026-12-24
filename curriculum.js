@@ -1,6 +1,37 @@
 'use strict';
 
 window.TRAINING_DATA = {
+  trackInfo: {
+    te: {
+      name: 'สาย Text Editor (Notepad ล้วน)',
+      short: 'Text Editor',
+      tool: 'Notepad ล้วน + Chrome + FileZilla',
+      tagline: 'ฝึกพิมพ์โค้ด HTML/CSS ด้วยมือล้วน แม่นโครงสร้าง เซฟ UTF-8 ไม่พลาด',
+      heroTitle: 'คู่มือมือใหม่สาย Text Editor (Notepad ล้วน)',
+      heroDesc: 'เริ่มจากศูนย์ก็เขียนโค้ดมือได้! เรียนผ่านภาพเปรียบเทียบ ฝึกพิมพ์จริงในแอพ แล้วซ้อมปิดคำใบ้ด้วย "โหมดซ้อม Notepad จริง"',
+      rules: [
+        'ใช้โปรแกรม Notepad ล้วนในการเขียนโค้ด (ไม่มี autocomplete)',
+        'เซฟไฟล์ทุกครั้งด้วย Save as type: All Files และ Encoding: UTF-8',
+        'แยกไฟล์สไตล์ style.css และใช้ Relative Path (images/...) เท่านั้น',
+        'เวลาแข่ง 180 นาที ออฟไลน์ 100% ส่งงานผ่าน FTP และตรวจบน URL จริง'
+      ]
+    },
+    we: {
+      name: 'สาย Web Editor (Dreamweaver / RocketCake)',
+      short: 'Web Editor',
+      tool: 'Dreamweaver / RocketCake + Chrome + FileZilla',
+      tagline: 'ออกแบบเว็บหลายหน้าสวยระดับมืออาชีพ จัด Responsive 3 ขนาด และ Export สะอาด',
+      heroTitle: 'คู่มือมือใหม่สาย Web Editor (Dreamweaver / RocketCake)',
+      heroDesc: 'ฝึกใช้แถบเครื่องมือออกแบบ (Design Bar) คลิกเพิ่มบล็อกและปรับสไตล์ พร้อมดูโค้ดคู่กันแบบ Split View เพื่อย้ายไปใช้ Dreamweaver หรือ RocketCake ได้ทันที',
+      rules: [
+        'ตั้งค่าโฟลเดอร์โปรเจกต์ (Site Folder) และคัดลอกภาพเข้า images/ ก่อนเริ่มวางหน้า',
+        'ทำหน้าแรกและเมนูร่วมให้เสร็จก่อน แล้ว Duplicate เป็นหน้าอื่นเพื่อไม่ให้เมนูหลุด',
+        'ตรวจ Responsive 3 ขนาดจอ (360 / 768 / 1280px) และตั้งชื่อไฟล์ภาษาอังกฤษตัวเล็กทั้งหมด',
+        'Export ไฟล์สะอาด ส่งผ่าน FTP และตรวจจาก URL จริงบนคอมและมือถือภายใน 180 นาที'
+      ]
+    }
+  },
+
   assets: {
     'images/school-banner.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300"><defs><linearGradient id="sb-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e40af"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient><linearGradient id="sb-card" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/></linearGradient></defs><rect width="800" height="300" rx="20" fill="url(#sb-bg)"/><circle cx="720" cy="40" r="110" fill="#ffffff" fill-opacity="0.10"/><circle cx="640" cy="280" r="95" fill="#7dd3fc" fill-opacity="0.18"/><circle cx="110" cy="295" r="70" fill="#93c5fd" fill-opacity="0.12"/><g transform="translate(525,52)"><rect width="225" height="190" rx="16" fill="url(#sb-card)" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/><rect x="0" y="0" width="225" height="32" rx="16" fill="#0f172a" fill-opacity="0.25"/><circle cx="20" cy="16" r="5" fill="#fca5a5"/><circle cx="36" cy="16" r="5" fill="#fde047"/><circle cx="52" cy="16" r="5" fill="#86efac"/><rect x="20" y="52" width="120" height="14" rx="7" fill="#ffffff" fill-opacity="0.88"/><rect x="20" y="76" width="180" height="10" rx="5" fill="#dbeafe" fill-opacity="0.7"/><rect x="20" y="96" width="150" height="10" rx="5" fill="#dbeafe" fill-opacity="0.55"/><rect x="20" y="122" width="56" height="44" rx="8" fill="#fde047" fill-opacity="0.9"/><rect x="85" y="122" width="56" height="44" rx="8" fill="#7dd3fc" fill-opacity="0.9"/><rect x="150" y="122" width="56" height="44" rx="8" fill="#86efac" fill-opacity="0.9"/></g><rect x="52" y="52" width="156" height="28" rx="14" fill="#ffffff" fill-opacity="0.2"/><text x="130" y="71" text-anchor="middle" fill="#f0f9ff" font-family="sans-serif" font-size="13" font-weight="bold">WebCamp Offline</text><text x="52" y="128" fill="#ffffff" font-family="sans-serif" font-size="40" font-weight="bold">ชุมนุมคอมพิวเตอร์</text><text x="52" y="168" fill="#e0f2fe" font-family="sans-serif" font-size="20">เรียนรู้ HTML &amp; CSS จากศูนย์จนทำเว็บได้จริง</text><rect x="52" y="200" width="218" height="46" rx="23" fill="#facc15"/><text x="161" y="230" text-anchor="middle" fill="#1e3a8a" font-family="sans-serif" font-size="18" font-weight="bold">รูปขึ้นแล้ว เก่งมาก!</text></svg>',
     'images/banner.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 280" width="800" height="280"><defs><linearGradient id="bn-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f766e"/><stop offset="55%" stop-color="#0d9488"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs><rect width="800" height="280" rx="20" fill="url(#bn-bg)"/><circle cx="705" cy="220" r="120" fill="#a7f3d0" fill-opacity="0.18"/><circle cx="620" cy="45" r="75" fill="#ffffff" fill-opacity="0.12"/><path d="M0 245 Q200 195 400 235 T800 215 L800 280 L0 280 Z" fill="#064e3b" fill-opacity="0.18"/><g transform="translate(555,58)"><rect x="0" y="0" width="188" height="150" rx="16" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2"/><rect x="18" y="20" width="152" height="68" rx="10" fill="#ecfdf5" fill-opacity="0.92"/><circle cx="52" cy="48" r="12" fill="#f59e0b"/><path d="M30 82 L68 50 L98 72 L124 44 L158 82 Z" fill="#0d9488"/><rect x="18" y="102" width="106" height="12" rx="6" fill="#ffffff" fill-opacity="0.9"/><rect x="18" y="122" width="142" height="8" rx="4" fill="#ccfbf1" fill-opacity="0.75"/></g><rect x="52" y="48" width="196" height="28" rx="14" fill="#064e3b" fill-opacity="0.28"/><text x="150" y="67" text-anchor="middle" fill="#ccfbf1" font-family="sans-serif" font-size="13" font-weight="bold">images/banner.svg</text><text x="52" y="128" fill="#ffffff" font-family="sans-serif" font-size="40" font-weight="bold">ยินดีต้อนรับสู่เว็บไซต์</text><text x="52" y="168" fill="#d1fae5" font-family="sans-serif" font-size="20">ภาพนี้โหลดแบบออฟไลน์จากโฟลเดอร์ images/</text><rect x="52" y="196" width="198" height="40" rx="20" fill="#ffffff"/><text x="151" y="222" text-anchor="middle" fill="#0f766e" font-family="sans-serif" font-size="16" font-weight="bold">Relative Path ถูกต้อง</text></svg>',
